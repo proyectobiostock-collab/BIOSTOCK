@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BioStock - Control de Inventario Hospitalario</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Sistema de gestión y visualización de inventario médico y de laboratorio aplicando metodología FIFO.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  
+  <!-- Main App Layout -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation / Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <span class="logo-icon">🩺</span>
+        <div>
+          <h1>BioStock</h1>
+          <p class="subtitle">Gestión Hospitalaria FIFO</p>
+        </div>
+      </div>
+      <div class="header-status">
+        <span class="status-indicator online"></span>
+        <span>Conectado (Servidor Local)</span>
+      </div>
+    </header>
+
+    <!-- Dashboard Stats Row -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon bg-blue">📦</div>
+        <div class="stat-info">
+          <h3>Total Insumos</h3>
+          <p id="stat-total-insumos">0</p>
+        </div>
+      </div>
+      
+      <div class="stat-card critical" id="card-stock-critico">
+        <div class="stat-icon bg-red">🚨</div>
+        <div class="stat-info">
+          <h3>Stock Crítico</h3>
+          <p id="stat-stock-critico">0</p>
+        </div>
+      </div>
+      
+      <div class="stat-card warning" id="card-vencimientos">
+        <div class="stat-icon bg-yellow">⏳</div>
+        <div class="stat-info">
+          <h3>Lotes por Vencer</h3>
+          <p id="stat-lotes-vencer">0</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon bg-green">🧾</div>
+        <div class="stat-info">
+          <h3>Categorías</h3>
+          <p id="stat-categorias">4</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content Panels -->
+    <main class="dashboard-grid">
+      
+      <!-- Left Column: Insumos List -->
+      <section class="panel main-panel">
+        <div class="panel-header">
+          <h2>Listado de Insumos</h2>
+          <button id="btn-open-insumo-modal" class="btn btn-primary">+ Nuevo Insumo</button>
+        </div>
+        
+        <!-- Search and Filters -->
+        <div class="filters-bar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" placeholder="Buscar por nombre o código...">
+          </div>
+          
+          <div class="filter-controls">
+            <select id="category-filter">
+              <option value="">Todas las categorías</option>
+              <option value="Medicamento">Medicamento</option>
+              <option value="Quirúrgico">Quirúrgico</option>
+              <option value="EPP">EPP</option>
+              <option value="Laboratorio">Laboratorio</option>
+            </select>
+            
+            <label class="toggle-container">
+              <input type="checkbox" id="critical-stock-filter">
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Ver Críticos</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Insumos Table -->
+        <div class="table-container">
+          <table id="insumos-table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Ubicación</th>
+                <th class="text-right">Stock Mín.</th>
+                <th class="text-right">Stock Actual</th>
+                <th class="text-center">Estado</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="insumos-tbody">
+              <!-- Dynamically populated -->
+              <tr>
+                <td colspan="8" class="text-center loading-text">Cargando insumos...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Right Column: Operations and Alerts -->
+      <section class="sidebar-panel">
+        
+        <!-- Tab Navigation -->
+        <div class="tabs-nav">
+          <button class="tab-btn active" data-tab="tab-lotes">Entrada / Lotes</button>
+          <button class="tab-btn" data-tab="tab-salidas">Salidas FIFO</button>
+          <button class="tab-btn" data-tab="tab-movimientos">Movimientos</button>
+        </div>
+
+        <div class="tab-content-container">
+          
+          <!-- Tab 1: Lotes and Batches -->
+          <div class="tab-content active" id="tab-lotes">
+            <!-- Form to ingest batch -->
+            <div class="glass-card">
+              <h3>Ingresar Nuevo Lote</h3>
+              <form id="form-lote">
+                <div class="form-group">
+                  <label for="lote-insumo-select">Insumo Médico *</label>
+                  <select id="lote-insumo-select" required>
+                    <option value="">Seleccione un insumo...</option>
+                  </select>
+                </div>
+                
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="lote-numero">Número de Lote *</label>
+                    <input type="text" id="lote-numero" placeholder="Ej: LOT-2026A" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="lote-cantidad">Cantidad Inicial *</label>
+                    <input type="number" id="lote-cantidad" min="1" placeholder="100" required>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="lote-fabricacion">F. Fabricación *</label>
+                    <input type="date" id="lote-fabricacion" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="lote-vencimiento">F. Vencimiento *</label>
+                    <input type="date" id="lote-vencimiento" required>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-full">Registrar Lote e Incrementar Stock</button>
+              </form>
+            </div>
+
+            <!-- Expiry Alerts List -->
+            <div class="expiry-alerts-box">
+              <h3>Lotes Expira Pronto (< 90 días)</h3>
+              <div id="expiry-alerts-list" class="alerts-list">
+                <!-- Dynamically populated -->
+                <p class="empty-list-text">No hay alertas de vencimiento críticas.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: FIFO Deliveries -->
+          <div class="tab-content" id="tab-salidas">
+            <div class="glass-card">
+              <h3>Registrar Salida FIFO</h3>
+              <p class="section-desc">El sistema consumirá automáticamente las existencias de los lotes más próximos a vencer en orden cronológico (First In, First Out).</p>
+              
+              <form id="form-salida">
+                <div class="form-group">
+                  <label for="salida-insumo-select">Insumo a Egresar *</label>
+                  <select id="salida-insumo-select" required>
+                    <option value="">Seleccione un insumo...</option>
+                  </select>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="salida-cantidad">Cantidad a Retirar *</label>
+                    <input type="number" id="salida-cantidad" min="1" placeholder="Ej: 50" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="salida-destino">Destino / Departamento *</label>
+                    <input type="text" id="salida-destino" placeholder="Ej: Quirófano B" required>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-danger btn-full">Ejecutar Salida FIFO</button>
+              </form>
+            </div>
+            
+            <!-- FIFO Visualizer Panel -->
+            <div class="fifo-explainer">
+              <h4>¿Cómo funciona FIFO aquí?</h4>
+              <ul>
+                <li>Busca lotes del insumo seleccionado con saldo activo.</li>
+                <li>Ordena cronológicamente por <strong>fecha de vencimiento</strong>.</li>
+                <li>Resta stock del lote más antiguo y avanza al siguiente lote si la cantidad requerida supera el saldo de ese lote.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Tab 3: Movements Historial -->
+          <div class="tab-content" id="tab-movimientos">
+            <div class="history-list-container">
+              <h3>Historial de Movimientos</h3>
+              <div class="movements-timeline" id="movements-timeline">
+                <!-- Dynamically populated -->
+                <p class="empty-list-text">No hay movimientos registrados.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Dialog: Create Insumo -->
+  <div class="modal-overlay" id="insumo-modal">
+    <div class="modal-box glass-card">
+      <div class="modal-header">
+        <h2>Crear Insumo Médico</h2>
+        <button class="btn-close-modal" id="btn-close-insumo-modal">&times;</button>
+      </div>
+      <form id="form-insumo">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="insumo-codigo">Código Institucional *</label>
+            <input type="text" id="insumo-codigo" placeholder="Ej: INS-PM500" required>
+          </div>
+          <div class="form-group">
+            <label for="insumo-categoria">Categoría *</label>
+            <select id="insumo-categoria" required>
+              <option value="Medicamento">Medicamento</option>
+              <option value="Quirúrgico">Quirúrgico</option>
+              <option value="EPP">EPP</option>
+              <option value="Laboratorio">Laboratorio</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="insumo-comercial">Nombre Comercial *</label>
+          <input type="text" id="insumo-comercial" placeholder="Ej: Paracetamol 500mg (Tempra)" required>
+        </div>
+
+        <div class="form-group">
+          <label for="insumo-generico">Nombre Genérico *</label>
+          <input type="text" id="insumo-generico" placeholder="Ej: Paracetamol" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="insumo-presentacion">Presentación *</label>
+            <input type="text" id="insumo-presentacion" placeholder="Ej: Caja x 20 tabletas" required>
+          </div>
+          <div class="form-group">
+            <label for="insumo-stockmin">Stock Mínimo *</label>
+            <input type="number" id="insumo-stockmin" min="0" placeholder="50" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="insumo-ubicacion">Ubicación física *</label>
+          <input type="text" id="insumo-ubicacion" placeholder="Ej: Estante A-4, Farmacia Central" required>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-insumo-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Insumo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- JavaScript App Logic -->
+  <script src="app.js"></script>
+</body>
+</html>

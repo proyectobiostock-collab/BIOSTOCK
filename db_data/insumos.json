@@ -1,0 +1,54 @@
+[
+  {
+    "_id": "i1",
+    "codigoInstitucional": "INS-PM500",
+    "nombreComercial": "Paracetamol 500mg (Tempra)",
+    "nombreGenerico": "Paracetamol",
+    "categoria": "Medicamento",
+    "presentacion": "Caja x 20 tabletas",
+    "stockActual": 230,
+    "stockMinimo": 50,
+    "ubicacion": "Estante A-4, Farmacia Central",
+    "createdAt": "2026-07-07T22:51:07.960Z",
+    "updatedAt": "2026-07-07T22:51:07.964Z"
+  },
+  {
+    "_id": "i2",
+    "codigoInstitucional": "INS-GLM",
+    "nombreComercial": "Guantes de Látex Talla M",
+    "nombreGenerico": "Guantes de Látex",
+    "categoria": "EPP",
+    "presentacion": "Caja x 100 unidades",
+    "stockActual": 150,
+    "stockMinimo": 100,
+    "ubicacion": "Estante E-1, Depósito General",
+    "createdAt": "2026-07-07T22:51:07.964Z",
+    "updatedAt": "2026-07-07T22:51:07.964Z"
+  },
+  {
+    "_id": "i3",
+    "codigoInstitucional": "INS-JER5",
+    "nombreComercial": "Jeringa Descartable 5ml",
+    "nombreGenerico": "Jeringa 5ml",
+    "categoria": "Quirúrgico",
+    "presentacion": "Caja x 100 unidades",
+    "stockActual": 800,
+    "stockMinimo": 200,
+    "ubicacion": "Estante Q-2, Quirófano A",
+    "createdAt": "2026-07-07T22:51:07.964Z",
+    "updatedAt": "2026-07-07T22:51:07.964Z"
+  },
+  {
+    "_id": "i4",
+    "codigoInstitucional": "INS-TBE",
+    "nombreComercial": "Tubo de Ensayo Vacutainer EDTA 4ml",
+    "nombreGenerico": "Tubo de Ensayo EDTA",
+    "categoria": "Laboratorio",
+    "presentacion": "Gradilla x 100 tubos",
+    "stockActual": 40,
+    "stockMinimo": 50,
+    "ubicacion": "Estante L-1, Laboratorio Clínico",
+    "createdAt": "2026-07-07T22:51:07.964Z",
+    "updatedAt": "2026-07-07T22:51:07.964Z"
+  }
+]
